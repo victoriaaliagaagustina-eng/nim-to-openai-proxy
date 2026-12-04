@@ -438,8 +438,13 @@ app.post('/v1/chat/completions', async (req, res) => {
 
     let primaryModel = MODEL_MAPPING[model];
     if (!primaryModel) {
-      console.warn(`[PROXY] Unknown model alias "${model}", falling back to default: ${DEFAULT_MODEL}`);
-      primaryModel = DEFAULT_MODEL;
+      if (typeof model === 'string' && model.includes('/')) {
+        console.log(`[PROXY] Passing through raw NIM model ID: ${model}`);
+        primaryModel = model.trim();
+      } else {
+        console.warn(`[PROXY] Unknown model alias "${model}", falling back to default: ${DEFAULT_MODEL}`);
+        primaryModel = DEFAULT_MODEL;
+      }
     }
 
     // De-dupe: avoids retrying the same model twice if it's also in FALLBACK_MODELS.
